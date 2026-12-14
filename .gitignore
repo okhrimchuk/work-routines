@@ -1,0 +1,16 @@
+# Workspaces never live in this repo. These patterns catch the usual names if one is created here by mistake.
+/workspace*/
+/inbox/
+/queue/
+/journal/
+/briefs/
+/kb/
+/profile.md
+/capabilities.md
+/state.md
+
+# Local settings and secrets
+.env
+*.local.*
+.claude/settings.local.json
+.DS_Store

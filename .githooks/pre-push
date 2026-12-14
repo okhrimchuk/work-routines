@@ -1,0 +1,8 @@
+#!/bin/sh
+# A second net: even a commit made with --no-verify can't leave a machine marked corporate.
+
+marker="$HOME/.work-routines/corporate"
+if [ -e "$marker" ]; then
+  echo "work-routines: this machine is marked corporate ($marker); nothing is pushed from here." >&2
+  exit 1
+fi

@@ -1,0 +1,19 @@
+#!/bin/sh
+# work-routines holds the method only. Refuse anything that could be workspace data.
+
+marker="$HOME/.work-routines/corporate"
+if [ -e "$marker" ]; then
+  echo "work-routines: this machine is marked corporate ($marker); nothing is committed from here." >&2
+  exit 1
+fi
+
+outside=$(git diff --cached --name-only --diff-filter=ACMR |
+  grep -Ev '^(skills|docs|templates|examples|scripts|\.githooks)/|^(README\.md|AGENTS\.md|CLAUDE\.md|RULES\.md|LICENSE|\.gitignore)$' || true)
+if [ -n "$outside" ]; then
+  echo "work-routines: these files are outside the method folders:" >&2
+  echo "$outside" | sed 's/^/  /' >&2
+  echo "Workspaces live outside this repo. If this is a new method folder, add it to .githooks/pre-commit." >&2
+  exit 1
+fi
+
+exec "$(git rev-parse --show-toplevel)/scripts/check-skills.sh"

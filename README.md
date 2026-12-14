@@ -1,0 +1,61 @@
+# work-routines
+
+Plain-markdown routines that let an AI agent take the overhead of a knowledge-work job (chats, mail, review queues, call follow-ups, status updates), so you can spend the day on the work itself.
+
+Status: first version. Tested with Claude Code. Written in the open Agent Skills format, so Codex, Copilot, Cursor, Gemini CLI and Grok Build should load it too.
+
+## Why
+
+Most of a day's interruptions are requests that need one of two things: a fact you already have, or a decision only you can make. An agent can do the reading, answer the first kind, and bring you the second kind in one batch, once or twice a day. Then the chat app can stay closed in between.
+
+## How it works
+
+One loop, run over every source:
+
+1. Read what's new since the last run.
+2. Sort it: noise, FYI, something the agent can handle, needs you, urgent.
+3. Act, within the autonomy level you set for that kind of action.
+4. Write what it learned into the knowledge base: people, projects, decisions, tasks.
+5. Queue what needs you, and log what it did.
+
+You get one brief (what was done, what needs you, what's on today) and one queue you answer in a few words: `1 send`, `2 edit: …`, `3 skip`.
+
+Three layers keep it portable:
+
+- **This repo** holds the method only: skills, rules, templates. No data, ever.
+- **A workspace** per job or organisation holds the data: profile, knowledge base, queue, journal. It lives outside this repo, on the machine where that job's data is allowed to be.
+- **capabilities.md** in each workspace says which tool does each step there: an MCP connector, a command-line tool, a browser, or a folder you drop exports into. Skills only name steps, so Teams or Slack, Outlook or Gmail, GitHub or Azure DevOps is decided in that one file.
+
+More in [docs/design.md](docs/design.md). The rules every routine follows are in [RULES.md](RULES.md).
+
+## Routines
+
+| Skill | What it does |
+|---|---|
+| [workspace-setup](skills/workspace-setup/SKILL.md) | Interviews you, creates a workspace, finds out what the agent can reach |
+| [daily-brief](skills/daily-brief/SKILL.md) | Runs the sweep and writes the brief |
+| [inbox-sweep](skills/inbox-sweep/SKILL.md) | Chats, mail and dropped files since the last run → drafts, queue, KB notes |
+| [decision-queue](skills/decision-queue/SKILL.md) | Takes you through what needs you and carries out your answers |
+| [park-project](skills/park-project/SKILL.md) | Leaving a project: where you stopped, next step, open questions |
+| [resume-project](skills/resume-project/SKILL.md) | Coming back: that note plus what changed since |
+| [workspace-kb](skills/workspace-kb/SKILL.md) | How knowledge and tasks are stored and found: markdown files or a team store |
+
+Next: PR review, call follow-ups, tracker sync. See the roadmap in [docs/design.md](docs/design.md#roadmap).
+
+## Start
+
+1. Clone this repo somewhere the agent can read it.
+2. Open your agent in an empty folder outside the repo and ask it to read `skills/workspace-setup/SKILL.md` from this repo and follow it.
+3. Each morning, tell the agent: "start the day".
+
+To try it without connecting anything, use the made-up example in [examples/acme](examples/acme).
+
+## Autonomy
+
+Nothing is sent as you until you decide it should be. Every kind of action starts as a draft you approve. A kind can be promoted after a run of drafts you sent unedited, and it drops back after the first bad one. Anything sent without you stays inside hard limits: same thread, same people, facts with sources, and never your time, scope or opinions. See [RULES.md](RULES.md).
+
+## Keeping data out of this repo
+
+- The agent runs from the workspace, never from this repo, so whatever it writes lands there.
+- The git hooks in `.githooks/` refuse commits of anything outside the method folders. On a machine marked as corporate (`~/.work-routines/corporate`), they refuse everything. Turn them on with `git config core.hooksPath .githooks`.
+- On a machine whose data must not leave it, clone without push rights.
