@@ -7,6 +7,12 @@ description: Create or update a work-routines workspace, the private folder for 
 
 Creates a workspace: the private folder that holds one job's data. Follow the RULES.md in this skill's repo throughout. Nothing is sent or posted during setup.
 
+## 0. The method repo
+
+If this repo isn't on the machine yet, clone it over HTTPS: `git clone https://github.com/okhrimchuk/work-routines.git ~/work-routines`. On a corporate machine, don't sign in to the code host or store credentials for it; that way the machine can't push.
+
+Start from what the user has already told you, in the request or earlier in the session. Ask only what's missing.
+
 ## 1. Where
 
 - Ask for a name (short, lowercase: the job or organisation) and a location.

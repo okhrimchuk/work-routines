@@ -42,11 +42,49 @@ More in [docs/design.md](docs/design.md). The rules every routine follows are in
 
 Next: PR review, call follow-ups, tracker sync. See the roadmap in [docs/design.md](docs/design.md#roadmap).
 
-## Start
+## Set up
 
-1. Clone this repo somewhere the agent can read it.
-2. Open your agent in an empty folder outside the repo and ask it to read `skills/workspace-setup/SKILL.md` from this repo and follow it.
-3. Each morning, tell the agent: "start the day".
+You need an agent that can read files and run shell commands (Claude Code, Codex, Copilot CLI, Gemini CLI, Grok Build…), and this repo on the same machine. Routines run from a workspace folder, which setup creates.
+
+Use an agent your organisation approves. The routines read your chats and mail, and that content goes to the agent's provider.
+
+### Let the agent do it
+
+Open your agent in an empty folder outside any repo; this is where the workspace will live. Paste:
+
+```text
+Set up work-routines on this machine: https://github.com/okhrimchuk/work-routines
+Clone it into ~/work-routines over HTTPS without signing in to GitHub, read its AGENTS.md, then follow skills/workspace-setup/SKILL.md.
+This is a corporate machine: nothing from it may ever be committed or pushed.
+Use what I tell you about my job and ask only what's missing. Test tools read-only; send, post or change nothing.
+```
+
+On your own machine, leave out the "corporate machine" line.
+
+### Or by hand
+
+1. Clone over HTTPS without signing in to GitHub, so the machine can't push:
+
+   ```bash
+   git clone https://github.com/okhrimchuk/work-routines.git ~/work-routines
+   ```
+
+2. On a machine whose data must stay on it, mark the machine and turn on the hooks. They then refuse every commit and push from it:
+
+   ```bash
+   mkdir -p ~/.work-routines && touch ~/.work-routines/corporate
+   git -C ~/work-routines config core.hooksPath .githooks
+   ```
+
+3. Make an empty folder for the workspace outside the repo; the organisation's synced drive is a good place. Open your agent there and say: "Read ~/work-routines/skills/workspace-setup/SKILL.md and follow it." It interviews you, finds out what it can reach, tests that read-only, and writes profile.md and capabilities.md.
+
+### Every day
+
+- "start the day": the brief, then the queue of what needs you.
+- "park <project>" when you leave a project, "resume <project>" when you come back.
+- To update the method: `git -C ~/work-routines pull`.
+
+### Try it first
 
 To try it without connecting anything, use the made-up example in [examples/acme](examples/acme).
 
@@ -59,3 +97,4 @@ Nothing is sent as you until you decide it should be. Every kind of action start
 - The agent runs from the workspace, never from this repo, so whatever it writes lands there.
 - The git hooks in `.githooks/` refuse commits of anything outside the method folders. On a machine marked as corporate (`~/.work-routines/corporate`), they refuse everything. Turn them on with `git config core.hooksPath .githooks`.
 - On a machine whose data must not leave it, clone without push rights.
+- If you develop the method, turn the hooks on in your own clone too. Without the marker, they only refuse files outside the method folders.
