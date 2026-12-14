@@ -15,17 +15,18 @@ Start from what the user has already told you, in the request or earlier in the 
 
 ## 1. Where
 
-- Ask for a name (short, lowercase: the job or organisation) and a location.
-- The location must be outside this repo and outside any git repo with a remote. Suggest a folder that is already backed up; on a work machine, use the organisation's synced drive.
+- Ask for a name (short, lowercase: the job or organisation).
+- Location: if the agent was opened in an empty folder outside any repo, as the README suggests, use that folder. Otherwise ask, and suggest a folder that is already backed up; on a work machine, use the organisation's synced drive.
+- The location must be outside this repo and outside any git repo with a remote.
 - Ask whether this is a corporate machine whose data must not leave it. If it is:
   - create the empty file `~/.work-routines/corporate`;
   - run `git config core.hooksPath .githooks` in this repo's clone. The hooks then refuse every commit and push from this machine.
 
 ## 2. Create
 
-- Copy `templates/workspace/` from this repo into the location.
+- Copy `templates/workspace/` from this repo into the location. If your agent can't run a copy command, create the files one by one.
 - Fill the placeholders in the copied AGENTS.md: the workspace name, the absolute path of this repo, and the boundary (from step 3; come back to it).
-- Make the skills loadable from the workspace. Link this repo's `skills/` folder to wherever your agent loads project skills from: `.claude/skills` for Claude Code; for other agents, check their docs.
+- Make the skills loadable from the workspace. Link this repo's `skills/` folder to wherever your agent loads project skills from: `.claude/skills` for Claude Code; for other agents, check their docs. Creating that folder may need the user's approval; ask for it.
   - If links aren't possible, copy the folder, and add a line to AGENTS.md: "skills are copied; copy them again after updating the method repo".
 - Start a local git repo for history, with no remote. If the folder is synced (OneDrive, Google Drive, Dropbox), keep git's own folder outside it: `git init --separate-git-dir <path outside the synced folder>`.
 
