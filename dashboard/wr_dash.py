@@ -712,15 +712,15 @@ def project_column(col):
              f'{progress(col["totals"], col["daily"], has_code)}</header>',
              stat_tiles(col["stats"]),
              section("Waiting on you", [top_row(i) for i in col["queue"]]),
-             section("Unread", [msg_row(i) for i in col["messages"]],
-                     "Nothing unread" if not (has_code or col["tasks"] or col["upcoming"] or col["stats"]) else ""),
+             section("Unread", [msg_row(i) for i in col["messages"]]),
              section("Coming up", [event_row(i) for i in col["upcoming"]]),
              section("Pull requests" if not any(i["detail"].get("mr") for i in col["prs"]) else "Merge requests",
                      [pr_row(i) for i in col["prs"]], "None open" if col.get("repos") else ""),
              section("Tasks", [task_row(i) for i in col["tasks"]]),
              section("Links", [simple_link(i) for i in col["links_feed"]]),
              "".join(breakdown(b) for b in col["breakdowns"])]
-    return f'<article class="col">{"".join(parts)}</article>'
+    quiet = not "".join(parts[1:])
+    return f'<article class="col{" quiet" if quiet else ""}">{"".join(parts)}</article>'
 
 
 def simple_link(i):
@@ -763,7 +763,7 @@ def page(st, base):
         crumbs.append(f'<a href="/s/{"/".join(st["trail"][:n + 1])}">{esc(sid)}</a>')
     crumb_html = f'<nav>{" / ".join(crumbs)} /</nav>' if crumbs else ""
     cols = "".join(space_column(s, base) for s in st["spaces"])
-    cols += "".join(f'<div id="p-{esc(c["id"])}" class="anchor"></div>' + project_column(c) for c in st["columns"]
+    cols += "".join(project_column(c).replace('<article', f'<article id="p-{esc(c["id"])}"', 1) for c in st["columns"]
                     if c["id"] or c["messages"] or c["tasks"] or c["prs"] or c["stats"] or c["upcoming"] or c["queue"])
     refreshed = parse_ts(st["refreshed"])
     stamp = refreshed.astimezone().strftime("%a %H:%M") if refreshed else "never"
@@ -791,11 +791,12 @@ h1{font-size:16px;margin:0;white-space:nowrap}
 form{display:flex;align-items:center;gap:8px}button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}small{color:var(--dim)}
 .errors{padding:6px 18px;color:var(--warn);border-bottom:1px solid var(--line)}.errors ul{margin:4px 0;padding-left:18px}
-main{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(310px,1fr);gap:12px;padding:12px 18px;overflow-x:auto;min-height:0}
+main{flex:1;column-width:320px;column-gap:12px;padding:12px 18px;overflow-y:auto;min-height:0}
 .anchor{display:none}
-.col{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;break-inside:avoid;margin:0 0 12px;max-height:calc(100vh - 110px);overflow-y:auto}
+.col.quiet header{border-bottom:0}
 .col.space{background:linear-gradient(180deg,var(--card2),var(--card) 140px)}
-.col header{padding:12px 14px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;z-index:1}
+.col header{padding:10px 14px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:inherit;z-index:1}
 .col.space header{background:var(--card2)}
 h2{font-size:15px;margin:0 0 4px}.goal{margin:0 0 6px;color:var(--dim)}.goal.warn{color:var(--warn)}
 .counts{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 8px;color:var(--dim)}.cnt b{color:var(--fg);font-size:15px}
@@ -807,9 +808,9 @@ h2{font-size:15px;margin:0 0 4px}.goal{margin:0 0 6px;color:var(--dim)}.goal.war
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;padding:10px 14px 2px}
 .stat{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}
 .stat b{font-size:17px;font-variant-numeric:tabular-nums}.stat span{color:var(--dim);font-size:11px}.stat small{font-size:10px}
-section{padding:8px 14px}h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:4px 0 6px}
+section{padding:6px 14px}h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:4px 0 6px}
 .n{color:var(--fg)}ul{list-style:none;margin:0;padding:0}
-.row{padding:6px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row{padding:5px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
 .title{display:block;font-weight:500}.title.inline{display:inline}.time{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:4px}
 .sub{color:var(--dim);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .empty{color:var(--dim);padding:4px 0}
