@@ -6,7 +6,7 @@ The dashboard shows whatever it's given. Anything can supply it: a work-routines
 
 - Write one JSON document per source, a **feed**, and either:
   - save it as `<space>/feed/<source>.json`, or
-  - `POST` it to `http://127.0.0.1:8765/api/feed/<space path>` while the dashboard is running.
+  - `POST` it to `http://127.0.0.1:8790/api/feed/<space path>` while the dashboard is running.
 - Each feed **replaces** the previous one from the same source. Send the full current picture every time, not changes.
 - To check a file before sending it: `python3 dashboard/wr_dash.py check feed/<source>.json`.
 
@@ -119,7 +119,7 @@ Shown as horizontal bars, largest first, at most 12 rows.
 ## POST
 
 ```bash
-curl -s -X POST http://127.0.0.1:8765/api/feed/studies \
+curl -s -X POST http://127.0.0.1:8790/api/feed/studies \
   -H 'Content-Type: application/json' --data @feed.json
 ```
 

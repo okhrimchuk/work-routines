@@ -10,7 +10,7 @@ Standard library only (Python 3.9+). Data lives in the space's folder, never in 
 A space may list child spaces ("spaces" in dashboard.json). Its page then shows a
 summary column per child, and /s/<id>/<id>... opens a child on its own.
 
-  python3 wr_dash.py serve   [--workspace DIR] [--port 8765]   http://127.0.0.1:8765
+  python3 wr_dash.py serve   [--workspace DIR] [--port 8790]   http://127.0.0.1:8790
   python3 wr_dash.py refresh [--workspace DIR]   pull PRs/MRs (gh, glab), read feeds, queue, tasks
   python3 wr_dash.py state   [--workspace DIR]   print the state as JSON (for widgets and apps)
   python3 wr_dash.py check FILE...               validate feed files against the input contract
@@ -1040,7 +1040,7 @@ def main():
     ap.add_argument("command", choices=["refresh", "serve", "state", "check"])
     ap.add_argument("files", nargs="*", help="feed files, for check")
     ap.add_argument("--workspace", default=".", help="the (root) space's folder; default: current folder")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=8790)
     a = ap.parse_args()
     if a.command == "check":
         bad = 0

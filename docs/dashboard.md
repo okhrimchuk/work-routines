@@ -53,7 +53,7 @@ The queue (`queue/*.md`) and tasks (`kb/tasks/*.md`) are read directly from the 
 python3 ~/work-routines/dashboard/wr_dash.py serve --workspace <workspace>
 ```
 
-Then open http://127.0.0.1:8765. It listens only on this machine. `refresh` updates the database once without serving; `state` prints everything as JSON, and so does `/api/state` while the server runs. Widgets and apps read that.
+Then open http://127.0.0.1:8790. It listens only on this machine. `refresh` updates the database once without serving; `state` prints everything as JSON, and so does `/api/state` while the server runs. Widgets and apps read that.
 
 ## dashboard.json
 
