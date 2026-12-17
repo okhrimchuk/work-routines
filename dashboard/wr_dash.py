@@ -154,11 +154,14 @@ def ci_from_rollup(rollup):
     return "passed"
 
 
-def fetch_github(repo, since, me_cache):
-    if "github" not in me_cache:
-        me_cache["github"] = run_json(["gh", "api", "user"]).get("login", "")
-    me = me_cache["github"]
-    open_prs = run_json(["gh", "pr", "list", "--repo", repo, "--state", "open", "--limit", "50", "--json",
+def fetch_github(repo, since, me_cache, hostname=None):
+    """github.com, or GitHub Enterprise when hostname is given (gh must be signed in to that host)."""
+    host_args = ["--hostname", hostname] if hostname else []
+    full = f"{hostname}/{repo}" if hostname else repo
+    if ("github", hostname) not in me_cache:
+        me_cache[("github", hostname)] = run_json(["gh", "api", *host_args, "user"]).get("login", "")
+    me = me_cache[("github", hostname)]
+    open_prs = run_json(["gh", "pr", "list", "--repo", full, "--state", "open", "--limit", "50", "--json",
                          "number,title,url,author,isDraft,reviewDecision,statusCheckRollup,updatedAt,reviewRequests,mergeable"])
     items = []
     for pr in open_prs:
@@ -171,7 +174,7 @@ def fetch_github(repo, since, me_cache):
                   "number": pr["number"], "repo": repo}
         items.append({"key": pr["url"], "kind": "pr", "title": pr["title"], "who": pr["author"]["login"],
                       "url": pr["url"], "status": "open", "detail": detail, "ts": pr.get("updatedAt")})
-    merged = run_json(["gh", "pr", "list", "--repo", repo, "--state", "merged", "--limit", "100",
+    merged = run_json(["gh", "pr", "list", "--repo", full, "--state", "merged", "--limit", "100",
                        "--search", f"merged:>={since:%Y-%m-%d}", "--json", "number,title,url,mergedAt"])
     events = [{"key": m["url"], "kind": "pr_merged", "title": m["title"], "url": m["url"], "ts": m["mergedAt"]}
               for m in merged]
@@ -388,7 +391,7 @@ def refresh(sp, code=True, deep=True):
     for p in sp.projects:
         for r in p.get("repos", []):
             host, repo = r.get("host", "github"), r["repo"]
-            name = f"gitlab:{r.get('hostname', '')}/{repo}" if host == "gitlab" else f"github:{repo}"
+            name = f"{host}:{r.get('hostname', '')}/{repo}" if r.get("hostname") else f"{host}:{repo}"
             sources.append(name)
             if not code:
                 continue
@@ -396,7 +399,7 @@ def refresh(sp, code=True, deep=True):
                 if host == "gitlab":
                     items, events = fetch_gitlab(r.get("hostname"), repo, since, me_cache)
                 else:
-                    items, events = fetch_github(repo, since, me_cache)
+                    items, events = fetch_github(repo, since, me_cache, r.get("hostname"))
                 with con:
                     store(con, name, items, events, default_project=p["id"])
             except Exception as e:  # keep the last good data, show the error

@@ -77,7 +77,7 @@ Then open http://127.0.0.1:8765. It listens only on this machine. `refresh` upda
 }
 ```
 
-- `repos`: `host` is `github` or `gitlab`. For self-hosted GitLab, add `hostname`. `gh` and `glab` must already be signed in on this machine.
+- `repos`: `host` is `github` or `gitlab`. For GitHub Enterprise or self-hosted GitLab, add `hostname` (for example `github.example.com`). `gh` and `glab` must already be signed in on this machine.
 - `match`: words that put a message, queue item or task into this project when the item doesn't name one. Anything unmatched goes to "Everything else".
 
 ## Feeds

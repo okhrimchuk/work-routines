@@ -84,11 +84,12 @@ On your own machine, leave out the "corporate machine" line.
 
 - "start the day": the brief, then the queue of what needs you.
 - "park <project>" when you leave a project, "resume <project>" when you come back.
+- The dashboard: `python3 ~/work-routines/dashboard/wr_dash.py serve --workspace <workspace>`, then open http://127.0.0.1:8765. It needs Python 3.9+ and nothing else; PRs need `gh` or `glab` signed in. Its data stays in the workspace. If setup didn't fill `dashboard.json`, ask the agent: "Fill dashboard.json for this workspace (see docs/dashboard.md)".
 - To update the method: `git -C ~/work-routines pull`.
 
 ### Try it first
 
-To try it without connecting anything, use the made-up example in [examples/acme](examples/acme).
+To try it without connecting anything, use the made-up example in [examples/acme](examples/acme). For the dashboard, copy it somewhere outside the repo and run `python3 dashboard/wr_dash.py serve --workspace <that copy>`.
 
 ## Autonomy
 
