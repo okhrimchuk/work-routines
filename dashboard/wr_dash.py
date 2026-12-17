@@ -528,7 +528,8 @@ def state(sp, depth=1):
     meta, items, events, stats = load(sp)
     st = {"title": sp.title, "trail": list(sp.trail), "refreshed": meta.get("refreshed", ""),
           "errors": json.loads(meta.get("errors", "{}")), "spaces": [],
-          "columns": project_columns(sp, items, events, stats), "pins": json.loads(meta.get("pins", "[]"))}
+          "columns": project_columns(sp, items, events, stats), "pins": json.loads(meta.get("pins", "[]")),
+          "order": json.loads(meta.get("order", "[]"))}
     for c in st["columns"]:
         c["pinned"] = f"p:{c['id']}" in st["pins"]
     all_items, all_events = list(items), list(events)
@@ -768,6 +769,15 @@ def toggle_pin(sp, key):
     return pins
 
 
+def set_layout(sp, pins, order):
+    """Store the pinned cards and the order of the rest, as the page's drag and drop left them."""
+    con = sp.db()
+    with con:
+        con.execute("INSERT OR REPLACE INTO meta VALUES ('pins', ?)", (json.dumps(pins),))
+        con.execute("INSERT OR REPLACE INTO meta VALUES ('order', ?)", (json.dumps(order),))
+    con.close()
+
+
 def page(st, base):
     t = st["totals"]
     tiles = [("Urgent", t["urgent"], "bad" if t["urgent"] else ""), ("Unread", t["unread"], ""),
@@ -789,11 +799,14 @@ def page(st, base):
               for c in st["columns"]
               if c["id"] or c["messages"] or c["tasks"] or c["prs"] or c["stats"] or c["upcoming"] or c["queue"]]
     pins = st.get("pins", [])
-    with_pin = lambda key, html_: html_.replace("<header>", "<header>" + pin_button(here, key, key in pins), 1)
+    order = st.get("order", [])
+    with_pin = lambda key, html_: html_.replace("<header>", "<header>" + pin_button(here, key, key in pins), 1).replace(
+        "<article", f'<article draggable="true" data-key="{esc(key)}"', 1)
     pinned = sorted([(k, h) for k, h in cards if k in pins], key=lambda kh: pins.index(kh[0]))
     rest = [(k, h) for k, h in cards if k not in pins]
-    top_row = f'<div class="pinned">{"".join(with_pin(k, h) for k, h in pinned)}</div>' if pinned else ""
-    cols = top_row + f'<div class="flow">{"".join(with_pin(k, h) for k, h in rest)}</div>'
+    rest.sort(key=lambda kh: order.index(kh[0]) if kh[0] in order else len(order) + cards.index(kh))
+    top_row = f'<div class="pinned zone" data-zone="pins">{"".join(with_pin(k, h) for k, h in pinned)}</div>'
+    cols = top_row + f'<div class="flow zone" data-zone="order">{"".join(with_pin(k, h) for k, h in rest)}</div>'
     refreshed = parse_ts(st["refreshed"])
     stamp = refreshed.astimezone().strftime("%a %H:%M") if refreshed else "never"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -801,7 +814,7 @@ def page(st, base):
 <title>{esc(st["title"])}</title><style>{CSS}</style></head><body>
 <div class="top">{crumb_html}<h1>{esc(st["title"])}</h1><div class="tiles">{tiles_html}</div>
 <form method="post" action="/refresh"><input type="hidden" name="back" value="{esc(base if st['trail'] else '/')}"><button>Refresh</button><small>updated {esc(stamp)}</small></form></div>
-{errs_html}<main>{cols}</main></body></html>"""
+{errs_html}<main class="{'has-pins' if pinned else ''}" data-here="{esc(here)}">{cols}</main><script>{JS}</script></body></html>"""
 
 
 CSS = """
@@ -823,6 +836,11 @@ button:hover{border-color:var(--accent)}small{color:var(--dim)}
 main{flex:1;display:flex;gap:12px;padding:12px 18px;min-height:0;overflow:hidden}
 .flow{flex:1;min-width:0;column-width:320px;column-gap:12px;overflow-y:auto}
 .pinned{flex:0 0 340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:12px;border-right:1px dashed var(--line)}
+main:not(.has-pins):not(.dragging) .pinned{display:none}
+main.dragging .pinned{min-height:120px}
+.pinned:empty::before{content:"Drop here to pin";color:var(--dim);padding:20px 8px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.col[draggable]{cursor:grab}.col.drag-src{opacity:.35}
+.drop-before{box-shadow:0 -3px 0 var(--accent)}.drop-after{box-shadow:0 3px 0 var(--accent)}
 .pinned .col{margin:0;flex-shrink:0;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .pin{position:absolute;top:8px;right:8px;margin:0}.pin button{border:0;background:none;padding:2px 4px;color:var(--dim);font-size:15px;line-height:1;opacity:.45}
 .col:hover .pin button,.pin button.on{opacity:1}.pin button.on{color:var(--warn)}.pin button:hover{color:var(--warn)}
@@ -855,6 +873,47 @@ section{padding:6px 14px}h3{font-size:11px;text-transform:uppercase;letter-spaci
 .hb{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;padding:2px 0}
 .hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}.hb b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .track{background:var(--card2);border-radius:3px;height:8px;overflow:hidden}.fill{display:block;height:100%;background:var(--accent);border-radius:3px}
+"""
+
+JS = r"""
+(() => {
+  const main = document.querySelector("main");
+  let src = null, mark = null;
+  const clear = () => { if (mark) mark.classList.remove("drop-before", "drop-after"); mark = null; };
+  const save = () => {
+    const keys = z => [...document.querySelectorAll(`.zone[data-zone=${z}] > .col`)].map(c => c.dataset.key);
+    const here = main.dataset.here;
+    fetch("/order" + (here ? "/" + here : ""), {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pins: keys("pins"), order: keys("order")})}).then(() => location.reload());
+  };
+  document.addEventListener("dragstart", e => {
+    const card = e.target.closest && e.target.closest(".col[draggable]");
+    if (!card || e.target.tagName === "A") { if (card) e.preventDefault(); return; }
+    src = card; card.classList.add("drag-src"); main.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", card.dataset.key);
+  });
+  document.addEventListener("dragend", () => { if (src) src.classList.remove("drag-src"); main.classList.remove("dragging"); clear(); src = null; });
+  document.querySelectorAll(".zone").forEach(zone => {
+    zone.addEventListener("dragover", e => {
+      if (!src) return; e.preventDefault();
+      const card = e.target.closest(".col[draggable]");
+      clear();
+      if (card && card !== src) {
+        const r = card.getBoundingClientRect();
+        mark = card; card.classList.add(e.clientY < r.top + r.height / 2 ? "drop-before" : "drop-after");
+      }
+    });
+    zone.addEventListener("drop", e => {
+      if (!src) return; e.preventDefault();
+      if (mark) mark.parentNode.insertBefore(src, mark.classList.contains("drop-before") ? mark : mark.nextSibling);
+      else zone.appendChild(src);
+      clear(); save();
+    });
+  });
+  // the page reloads itself every minute; not while a card is being dragged
+  document.querySelector('meta[http-equiv="refresh"]')?.remove();
+  setInterval(() => { if (!src) location.reload(); }, 60000);
+})();
 """
 
 
@@ -935,6 +994,17 @@ def serve(root, port):
                 self.send_response(303)
                 self.send_header("Location", "/s/" + "/".join(ids) if ids else "/")
                 self.end_headers()
+            elif path == "/order" or path.startswith("/order/"):
+                sp, _ = self.space_at(path, "/order")
+                try:
+                    data = json.loads(body)
+                    lists = {k: [str(x) for x in data[k]] for k in ("pins", "order")}
+                except (ValueError, KeyError, TypeError):
+                    return self.send(400, '{"error":"send {pins: [...], order: [...]}"}', "application/json")
+                if not sp or not all(re.match(r"^[ps]:[\w.-]*$", x) for v in lists.values() for x in v):
+                    return self.send(400, '{"error":"bad card keys"}', "application/json")
+                set_layout(sp, lists["pins"], lists["order"])
+                self.send(200, '{"ok": true}', "application/json")
             elif path.startswith("/api/feed"):
                 # POST /api/feed/<space>/<space>... with a feed document; the root space if none is named.
                 if "application/json" not in (self.headers.get("Content-Type") or ""):

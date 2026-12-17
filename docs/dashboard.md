@@ -11,6 +11,10 @@ A command center on one screen. Spaces nest: a personal home can hold a job, stu
 
 Along the top: urgent, unread, waiting on you, due in 3 days, your reviews, open PRs, merged and done this week. Feeds can add stat tiles and bar breakdowns (for example, what a personal assistant was used for).
 
+## Arranging cards
+
+Drag a card to move it. The pinned column on the left holds the cards you want first: drop a card there, or click its star, to pin it; drag it out, or click the star again, to unpin it. Each space keeps its own arrangement in its database; `/api/state` shows it as `pins` and `order`.
+
 ## Spaces
 
 A space is a folder with a `dashboard.json`. A space lists its children under `spaces`:
