@@ -1,0 +1,8 @@
+{
+  "source": "mail",
+  "generated": "2026-01-12T09:04:00Z",
+  "items": [
+    {"kind": "mail", "title": "Sync on Thursday? (importer metrics)", "who": "Tom Baker", "url": "https://mail.acme.example/m/5501", "ts": "2026-01-12T07:55:00Z", "class": "you"},
+    {"kind": "mail", "title": "Re: Weekly status", "who": "Dana Kim", "url": "https://mail.acme.example/m/5502", "ts": "2026-01-12T08:20:00Z", "class": "you"}
+  ]
+}

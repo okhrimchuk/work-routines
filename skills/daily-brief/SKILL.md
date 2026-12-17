@@ -17,7 +17,8 @@ If you haven't in this session, read the workspace's AGENTS.md, profile.md and c
    - open tasks due within 3 days;
    - updates owed within 3 days (the "Owed" sections of people pages);
    - today's calendar, through `calendar.read`.
-3. Write `briefs/<date>.md` and show it. If there's already a brief today, add a new section headed with the time.
+3. If the workspace has a `dashboard.json`, run `python3 <method repo>/dashboard/wr_dash.py refresh --workspace .`. It pulls PRs and merge requests and reads the feed, queue and tasks. Use its open PRs (your reviews first) in the brief.
+4. Write `briefs/<date>.md` and show it. If there's already a brief today, add a new section headed with the time.
 
 ## Format
 

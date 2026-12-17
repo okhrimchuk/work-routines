@@ -47,6 +47,10 @@ Go one topic at a time. The user can say "skip" and come back later. Write each 
    - whether the user has a home KB, and what may flow into it (corporate: nothing).
 7. Stores: where knowledge and tasks should live. Either the workspace's markdown `kb/` (the default) or a store the team already uses (see `skills/workspace-kb/stores/`).
 
+## 3b. Dashboard
+
+Fill `dashboard.json` (see the method repo's docs/dashboard.md): one entry per project or business objective, with its links, its repos (GitHub or GitLab, with the hostname for self-hosted GitLab), and a few keywords that identify its messages. Propose the entries from the interview and the repos you can see, and let the user correct them. Check that `gh` or `glab` can list the repos' PRs, read-only.
+
 ## 4. Find the tools
 
 For each step in `docs/capabilities.md`:

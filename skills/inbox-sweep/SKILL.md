@@ -60,6 +60,7 @@ File through workspace-kb:
 - Append to `queue/<date>.md`. Item numbers continue through the day.
 - Write one journal line per action (RULES.md §6).
 - Move the inbox files you processed to `inbox/done/<date>/`.
+- If the workspace has a `dashboard.json`, rewrite `feed/<source>.json` for each source you read (one file per source, for example `slack`, `gmail`). List every thread that isn't noise and hasn't been cleared: kind (message or mail), title, who, where, link, time, class, and project if you know it. The format is in the method repo's docs/dashboard.md.
 - Last, for each read step that fetched through a tool, move its checkpoint in state.md to the newest item read. Steps served by inbox/ exports keep no checkpoint.
 
 ## Queue item format

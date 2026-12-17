@@ -40,6 +40,8 @@ More in [docs/design.md](docs/design.md). The rules every routine follows are in
 | [resume-project](skills/resume-project/SKILL.md) | Coming back: that note plus what changed since |
 | [workspace-kb](skills/workspace-kb/SKILL.md) | How knowledge and tasks are stored and found: markdown files or a team store |
 
+There's also a **dashboard**: one screen per workspace, with a column per project. It shows links, unread messages and mail, what's waiting on you, open PRs and MRs with their CI and review status, tasks, and progress. It runs locally on Python's standard library and SQLite. Spaces nest, so one home screen can hold a job, studies and personal matters, each opening into its own projects. Any assistant can feed it through a documented JSON contract ([docs/dashboard-input.md](docs/dashboard-input.md)). Start it with `python3 dashboard/wr_dash.py serve --workspace <folder>`; see [docs/dashboard.md](docs/dashboard.md).
+
 Next: PR review, call follow-ups, tracker sync. See the roadmap in [docs/design.md](docs/design.md#roadmap).
 
 ## Set up

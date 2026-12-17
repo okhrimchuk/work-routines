@@ -8,6 +8,9 @@
 /profile.md
 /capabilities.md
 /state.md
+/feed/
+*.db
+__pycache__/
 
 # Local settings and secrets
 .env

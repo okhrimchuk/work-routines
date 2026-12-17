@@ -1,0 +1,32 @@
+{
+  "title": "Acme",
+  "refresh_minutes": 15,
+  "projects": [
+    {
+      "id": "importer-v2",
+      "name": "Importer v2",
+      "goal": "Ship by Feb 15",
+      "links": [
+        {"label": "Plan", "url": "https://wiki.acme.example/importer-v2"},
+        {"label": "Board", "url": "https://tracker.acme.example/IMP"}
+      ],
+      "repos": [],
+      "match": ["importer v2", "deadline", "metrics"]
+    },
+    {
+      "id": "csv-import-fix",
+      "name": "CSV import fix",
+      "goal": "Ships with 4.3",
+      "links": [{"label": "PR #431", "url": "https://git.acme.example/data/importer/pull/431"}],
+      "repos": [],
+      "match": ["csv"]
+    },
+    {
+      "id": "on-call",
+      "name": "Production",
+      "links": [{"label": "Runbooks", "url": "https://wiki.acme.example/runbooks"}],
+      "repos": [],
+      "match": ["p1", "payments", "alert"]
+    }
+  ]
+}

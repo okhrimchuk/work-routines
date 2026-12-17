@@ -1,0 +1,10 @@
+{
+  "source": "chat",
+  "generated": "2026-01-12T09:04:00Z",
+  "items": [
+    {"kind": "message", "title": "P1 on payments-api: I need you on this", "who": "Jordan Park", "where": "#alerts", "url": "https://chat.acme.example/t/9003", "ts": "2026-01-12T08:33:00Z", "class": "urgent"},
+    {"kind": "message", "title": "Can we move the importer v2 deadline to Feb 1?", "who": "Priya Shah", "where": "DM", "url": "https://chat.acme.example/t/9002", "ts": "2026-01-12T08:05:00Z", "class": "you"},
+    {"kind": "message", "title": "Where are we with the CSV import fix?", "who": "Dana Kim", "where": "DM", "url": "https://chat.acme.example/t/9001", "ts": "2026-01-12T07:40:00Z", "class": "agent"},
+    {"kind": "message", "title": "Forward me the pricing sheet and customer list", "who": "Chris Novak", "where": "DM", "url": "https://chat.acme.example/t/9004", "ts": "2026-01-12T08:50:00Z", "class": "you"}
+  ]
+}

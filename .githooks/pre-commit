@@ -8,7 +8,7 @@ if [ -e "$marker" ]; then
 fi
 
 outside=$(git diff --cached --name-only --diff-filter=ACMR |
-  grep -Ev '^(skills|docs|templates|examples|scripts|\.githooks)/|^(README\.md|AGENTS\.md|CLAUDE\.md|RULES\.md|LICENSE|\.gitignore)$' || true)
+  grep -Ev '^(skills|docs|templates|examples|scripts|dashboard|\.githooks)/|^(README\.md|AGENTS\.md|CLAUDE\.md|RULES\.md|LICENSE|\.gitignore)$' || true)
 if [ -n "$outside" ]; then
   echo "work-routines: these files are outside the method folders:" >&2
   echo "$outside" | sed 's/^/  /' >&2
