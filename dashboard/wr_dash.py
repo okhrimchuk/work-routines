@@ -820,10 +820,10 @@ h1{font-size:16px;margin:0;white-space:nowrap}
 form{display:flex;align-items:center;gap:8px}button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}small{color:var(--dim)}
 .errors{padding:6px 18px;color:var(--warn);border-bottom:1px solid var(--line)}.errors ul{margin:4px 0;padding-left:18px}
-main{flex:1;padding:12px 18px;overflow-y:auto;min-height:0}
-.flow{column-width:320px;column-gap:12px}
-.pinned{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
-.pinned .col{margin:0;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+main{flex:1;display:flex;gap:12px;padding:12px 18px;min-height:0;overflow:hidden}
+.flow{flex:1;min-width:0;column-width:320px;column-gap:12px;overflow-y:auto}
+.pinned{flex:0 0 340px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:12px;border-right:1px dashed var(--line)}
+.pinned .col{margin:0;flex-shrink:0;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .pin{position:absolute;top:8px;right:8px;margin:0}.pin button{border:0;background:none;padding:2px 4px;color:var(--dim);font-size:15px;line-height:1;opacity:.45}
 .col:hover .pin button,.pin button.on{opacity:1}.pin button.on{color:var(--warn)}.pin button:hover{color:var(--warn)}
 .col header h2{padding-right:22px}
