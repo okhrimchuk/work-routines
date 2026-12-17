@@ -30,7 +30,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items(
@@ -528,7 +528,9 @@ def state(sp, depth=1):
     meta, items, events, stats = load(sp)
     st = {"title": sp.title, "trail": list(sp.trail), "refreshed": meta.get("refreshed", ""),
           "errors": json.loads(meta.get("errors", "{}")), "spaces": [],
-          "columns": project_columns(sp, items, events, stats)}
+          "columns": project_columns(sp, items, events, stats), "pins": json.loads(meta.get("pins", "[]"))}
+    for c in st["columns"]:
+        c["pinned"] = f"p:{c['id']}" in st["pins"]
     all_items, all_events = list(items), list(events)
     for c, child, err in sp.children():
         if not child:
@@ -747,6 +749,25 @@ def space_column(s, base):
             f'{"".join(breakdown(b) for b in s.get("breakdowns", []))}</article>')
 
 
+def pin_button(here, key, pinned):
+    action = "/pin/" + here if here else "/pin"
+    title = "Unpin" if pinned else "Pin to the top"
+    return (f'<form class="pin" method="post" action="{esc(action)}"><input type="hidden" name="card" value="{esc(key)}">'
+            f'<button class="{"on" if pinned else ""}" title="{title}" aria-label="{title}">{"★" if pinned else "☆"}</button></form>')
+
+
+def toggle_pin(sp, key):
+    """Pin a card of this space to the top, or unpin it. Pins keep the order they were made in."""
+    con = sp.db()
+    with con:
+        row = con.execute("SELECT v FROM meta WHERE k = 'pins'").fetchone()
+        pins = json.loads(row["v"]) if row else []
+        pins = [p for p in pins if p != key] if key in pins else pins + [key]
+        con.execute("INSERT OR REPLACE INTO meta VALUES ('pins', ?)", (json.dumps(pins),))
+    con.close()
+    return pins
+
+
 def page(st, base):
     t = st["totals"]
     tiles = [("Urgent", t["urgent"], "bad" if t["urgent"] else ""), ("Unread", t["unread"], ""),
@@ -762,9 +783,17 @@ def page(st, base):
     for n, sid in enumerate(st["trail"][:-1]):
         crumbs.append(f'<a href="/s/{"/".join(st["trail"][:n + 1])}">{esc(sid)}</a>')
     crumb_html = f'<nav>{" / ".join(crumbs)} /</nav>' if crumbs else ""
-    cols = "".join(space_column(s, base) for s in st["spaces"])
-    cols += "".join(project_column(c).replace('<article', f'<article id="p-{esc(c["id"])}"', 1) for c in st["columns"]
-                    if c["id"] or c["messages"] or c["tasks"] or c["prs"] or c["stats"] or c["upcoming"] or c["queue"])
+    here = "/".join(st["trail"])
+    cards = [(f"s:{s['id']}", space_column(s, base)) for s in st["spaces"]]
+    cards += [(f"p:{c['id']}", project_column(c).replace('<article', f'<article id="p-{esc(c["id"])}"', 1))
+              for c in st["columns"]
+              if c["id"] or c["messages"] or c["tasks"] or c["prs"] or c["stats"] or c["upcoming"] or c["queue"]]
+    pins = st.get("pins", [])
+    with_pin = lambda key, html_: html_.replace("<header>", "<header>" + pin_button(here, key, key in pins), 1)
+    pinned = sorted([(k, h) for k, h in cards if k in pins], key=lambda kh: pins.index(kh[0]))
+    rest = [(k, h) for k, h in cards if k not in pins]
+    top_row = f'<div class="pinned">{"".join(with_pin(k, h) for k, h in pinned)}</div>' if pinned else ""
+    cols = top_row + f'<div class="flow">{"".join(with_pin(k, h) for k, h in rest)}</div>'
     refreshed = parse_ts(st["refreshed"])
     stamp = refreshed.astimezone().strftime("%a %H:%M") if refreshed else "never"
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -791,7 +820,13 @@ h1{font-size:16px;margin:0;white-space:nowrap}
 form{display:flex;align-items:center;gap:8px}button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 button:hover{border-color:var(--accent)}small{color:var(--dim)}
 .errors{padding:6px 18px;color:var(--warn);border-bottom:1px solid var(--line)}.errors ul{margin:4px 0;padding-left:18px}
-main{flex:1;column-width:320px;column-gap:12px;padding:12px 18px;overflow-y:auto;min-height:0}
+main{flex:1;padding:12px 18px;overflow-y:auto;min-height:0}
+.flow{column-width:320px;column-gap:12px}
+.pinned{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.pinned .col{margin:0;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pin{position:absolute;top:8px;right:8px;margin:0}.pin button{border:0;background:none;padding:2px 4px;color:var(--dim);font-size:15px;line-height:1;opacity:.45}
+.col:hover .pin button,.pin button.on{opacity:1}.pin button.on{color:var(--warn)}.pin button:hover{color:var(--warn)}
+.col header h2{padding-right:22px}
 .anchor{display:none}
 .col{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;break-inside:avoid;margin:0 0 12px;max-height:calc(100vh - 110px);overflow-y:auto}
 .col.quiet header{border-bottom:0}
@@ -890,6 +925,15 @@ def serve(root, port):
                 back = back.replace("%2F", "/")
                 self.send_response(303)
                 self.send_header("Location", back if back.startswith("/") and not back.startswith("//") else "/")
+                self.end_headers()
+            elif path == "/pin" or path.startswith("/pin/"):
+                sp, ids = self.space_at(path, "/pin")
+                key = parse_qs(body.decode()).get("card", [""])[0]
+                if not sp or not re.match(r"^[ps]:[\w.-]*$", key):
+                    return self.send(400, "bad pin", "text/plain")
+                toggle_pin(sp, key)
+                self.send_response(303)
+                self.send_header("Location", "/s/" + "/".join(ids) if ids else "/")
                 self.end_headers()
             elif path.startswith("/api/feed"):
                 # POST /api/feed/<space>/<space>... with a feed document; the root space if none is named.
